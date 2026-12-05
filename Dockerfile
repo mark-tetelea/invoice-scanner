@@ -6,7 +6,8 @@ FROM python:3.12-slim
 
 LABEL org.opencontainers.image.source="https://github.com/mark-tetelea/invoice-scanner" \
       org.opencontainers.image.title="Invoice Scanner" \
-      org.opencontainers.image.description="Self-hosted invoice capture, OCR, AI extraction and approval." \n      org.opencontainers.image.licenses="MIT"
+      org.opencontainers.image.description="Self-hosted invoice capture, OCR, AI extraction and approval." \
+      org.opencontainers.image.licenses="MIT"
 
 ARG TESSERACT_LANGS="deu fra spa ita por nld pol ron rus ukr"
 RUN apt-get update \
