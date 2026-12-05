@@ -1,0 +1,63 @@
+# Smoke test: build the image, start the app with its database, and check that
+# it answers. No secrets or .env needed - the app starts with defaults.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the image
+        run: docker compose build
+
+      - name: Start the app
+        run: docker compose up -d
+
+      - name: Wait for /health
+        # The first Postgres start creates the database and can take minutes.
+        run: |
+          for i in $(seq 1 120); do
+            if curl -fsS http://localhost:8080/health; then
+              echo
+              echo "Healthy after about $((i * 5)) seconds"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "The app did not become healthy in 10 minutes"
+          docker compose ps
+          docker compose logs
+          exit 1
+
+      - name: Check that / redirects to the setup page
+        run: |
+          location=$(curl -s -o /dev/null -w '%{redirect_url}' http://localhost:8080/)
+          echo "/ redirects to: $location"
+          case "$location" in
+            */setup/) ;;
+            *) echo "Expected a redirect to /setup/"; exit 1 ;;
+          esac
+
+      - name: Compile the Python code
+        run: python3 -m compileall -q backend/app
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop and clean up
+        if: always()
+        run: docker compose down -v

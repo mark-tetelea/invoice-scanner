@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Invoice Scanner — Approved &amp; Rejected</title>
+<link rel="stylesheet" href="/shared/theme.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="/favicon.ico" />
+<script src="/api/public-config.js"></script>
+<script src="/shared/branding.js"></script>
+<script defer src="/shared/i18n.js"></script>
+<script defer src="app.js"></script>
+<script defer src="pending-count.js"></script>
+<script defer src="sidebar.js"></script>
+<script defer src="mobile-nav.js"></script>
+<script defer src="export.js"></script>
+</head>
+<body>
+  <div class="app">
+    <nav class="sidebar">
+      <div class="sidebar-brand">Invoice Scanner</div>
+      <div class="sidebar-nav">
+        <a href="index.html" class="nav-item"><span data-i18n="nav_pending">Pending</span> <span id="pendingCount" class="nav-badge" hidden></span></a>
+        <button class="nav-item active" data-tab="decided" data-i18n="nav_decided">Approved &amp; Rejected</button>
+        <a href="templates.html" class="nav-item nav-group-gap" data-i18n="nav_templates">Templates</a>
+        <a href="admin.html" class="nav-item" id="adminNavLink" data-i18n="nav_admin">Admin</a>
+        <a href="customize.html" class="nav-item" id="customizeNavLink" data-i18n="nav_customize">Customize</a>
+      </div>
+      <div class="sidebar-footer">
+        <input type="file" id="uploadInput" accept="image/*,application/pdf" multiple hidden />
+        <button id="uploadBtn" class="upload-btn" data-i18n="upload_invoice">Upload invoice</button>
+        <div class="footer-row">
+          <select class="lang-select" data-lang-switch data-i18n-title="language" title="Language" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ro">Română</option>
+            <option value="ru">Русский</option>
+          </select>
+          <a href="settings.html" class="settings-btn" data-i18n-title="settings" title="Settings" aria-label="Settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="main-content">
+      <div class="layout" id="queueLayout">
+        <aside class="queue">
+          <div class="sort-bar" id="sortBar" hidden>
+            <label class="checkbox-label"><input type="checkbox" id="showApproved" checked /> <span data-i18n="approved">Approved</span></label>
+            <label class="checkbox-label"><input type="checkbox" id="showRejected" checked /> <span data-i18n="rejected">Rejected</span></label>
+            <div class="sort-group">
+              <label for="sortOrder" data-i18n="sort">Sort</label>
+              <select id="sortOrder">
+                <option value="desc" data-i18n="newest_first">Newest first</option>
+                <option value="asc" data-i18n="oldest_first">Oldest first</option>
+              </select>
+            </div>
+          </div>
+          <div class="export-bar">
+            <button type="button" class="btn btn-sm export-toggle" id="exportToggle" aria-expanded="false" aria-controls="exportPanel" data-i18n="export_csv">Export CSV</button>
+            <form class="export-panel" id="exportPanel" hidden>
+              <div class="field">
+                <label class="label" for="exportStatus" data-i18n="export_which">Which invoices</label>
+                <select id="exportStatus" class="select input-sm">
+                  <option value="approved" data-i18n="approved">Approved</option>
+                  <option value="rejected" data-i18n="rejected">Rejected</option>
+                  <option value="both" data-i18n="nav_decided">Approved &amp; Rejected</option>
+                </select>
+              </div>
+              <div class="export-dates">
+                <div class="field">
+                  <label class="label" for="exportFrom" data-i18n="export_from">From</label>
+                  <input type="date" id="exportFrom" class="input" />
+                </div>
+                <div class="field">
+                  <label class="label" for="exportTo" data-i18n="export_to">To</label>
+                  <input type="date" id="exportTo" class="input" />
+                </div>
+              </div>
+              <p class="hint" data-i18n="export_dates_hint">Dates are when the invoice was approved or rejected. Leave both empty to get everything.</p>
+              <label class="check"><input type="checkbox" id="exportLines" /> <span data-i18n="export_line_items">One row per line item</span></label>
+              <button type="submit" class="btn btn-primary btn-sm" data-i18n="export_download">Download CSV</button>
+              <p class="status-line bad" id="exportMsg" hidden></p>
+            </form>
+          </div>
+          <div id="queueList"></div>
+        </aside>
+
+        <section class="review" id="reviewPanel">
+          <div class="empty-state" data-i18n="empty_select_invoice">Select an invoice from the queue to review it.</div>
+        </section>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

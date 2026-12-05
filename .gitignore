@@ -1,0 +1,17 @@
+﻿# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local data
+storage/uploads/*
+!storage/uploads/.gitkeep
+server-backup*/
+
+# Private notes (kept locally, not published)
+context.md

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Invoice Scanner — Setup</title>
+<link rel="icon" href="/favicon.ico" />
+<link rel="stylesheet" href="/shared/theme.css" />
+<link rel="stylesheet" href="setup.css" />
+<script src="/api/public-config.js"></script>
+<script src="/shared/branding.js"></script>
+<script defer src="/shared/i18n.js"></script>
+<script defer src="setup.js"></script>
+</head>
+<body>
+  <header class="setup-bar">
+    <span class="setup-brand" data-app-name>Invoice Scanner</span>
+    <div class="setup-lang drop-down">
+      <select data-lang-switch aria-label="Language"></select>
+    </div>
+  </header>
+
+  <main class="setup">
+    <header class="setup-head">
+      <h1 data-i18n="setup_title">Welcome — let's set things up</h1>
+      <p class="page-sub" data-i18n="setup_intro">This takes about a minute. Everything here can be changed later on the Customize page.</p>
+    </header>
+
+    <form id="setupForm" autocomplete="off">
+      <section class="card">
+        <h2 class="card-title" data-i18n="setup_step_account">1. Your admin account</h2>
+        <label class="field"><span class="label" data-i18n="ph_username">Username</span>
+          <input id="username" class="input" required maxlength="60" autocomplete="username" value="admin" /></label>
+        <label class="field"><span class="label" data-i18n="ph_password">Password</span>
+          <input id="password" class="input" type="password" required minlength="8" maxlength="72" autocomplete="new-password" />
+          <span class="hint" data-i18n="setup_password_hint">At least 8 characters.</span></label>
+        <label class="field"><span class="label" data-i18n="setup_password_again">Password again</span>
+          <input id="password2" class="input" type="password" required minlength="8" maxlength="72" autocomplete="new-password" /></label>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title" data-i18n="setup_step_basics">2. Basics</h2>
+        <label class="field"><span class="label" data-i18n="setup_app_name">Name shown in the app</span>
+          <input id="appName" class="input" maxlength="60" value="Invoice Scanner" /></label>
+        <label class="field"><span class="label" data-i18n="language">Language</span>
+          <select id="defaultLanguage" class="select"></select></label>
+        <label class="field"><span class="label" data-i18n="setup_currency">Default currency (3 letters, optional)</span>
+          <input id="currency" class="input input-short" maxlength="3" placeholder="EUR" /></label>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title" data-i18n="setup_step_ai">3. AI reading (optional)</h2>
+        <p class="card-sub" data-i18n="setup_ai_hint">An AI model reads invoices from suppliers it hasn't seen before. Without one, you type those fields in by hand and teach the app each supplier's layout once.</p>
+        <label class="field"><span class="label" data-i18n="ai_provider">Provider</span>
+          <select id="provider" class="select"></select></label>
+        <div id="aiFields">
+          <label class="field" id="baseUrlRow"><span class="label" data-i18n="ai_base_url">Server address</span>
+            <input id="baseUrl" class="input" /></label>
+          <label class="field" id="apiKeyRow"><span class="label" data-i18n="ai_api_key">API key</span>
+            <input id="apiKey" class="input" type="password" autocomplete="off" /></label>
+          <label class="field"><span class="label" data-i18n="ai_model">Model</span>
+            <input id="model" class="input" /></label>
+          <div class="setup-test">
+            <button type="button" id="testBtn" class="btn btn-secondary" data-i18n="ai_test">Test connection</button>
+            <p id="testResult" class="result" hidden></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <label class="check"><input type="checkbox" id="loadSamples" />
+          <span data-i18n="setup_load_samples">Add 3 sample invoices so I can try it</span></label>
+        <p class="hint setup-samples-hint" data-i18n="setup_load_samples_hint">They come from a made-up supplier and are read without AI. Delete them whenever you like.</p>
+      </section>
+
+      <p id="formError" class="error" hidden></p>
+      <button type="submit" id="finishBtn" class="btn btn-primary btn-block setup-finish" data-i18n="setup_finish">Finish setup</button>
+    </form>
+  </main>
+</body>
+</html>

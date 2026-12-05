@@ -1,0 +1,18 @@
+# Caddy in front of Invoice Scanner (installed without Docker).
+# Copy to /etc/caddy/Caddyfile, replace the domain, then: sudo systemctl reload caddy
+# Caddy gets and renews the HTTPS certificate by itself (ports 80 + 443 must be open).
+# It also passes the X-Forwarded-* headers the app needs.
+#
+# (The Docker setup does not need this file: `docker compose --profile https up -d`
+# runs Caddy for you, using DOMAIN from .env.)
+
+invoices.example.com {
+	# Keep this at least as big as MAX_UPLOAD_MB (default 25), so the app can
+	# answer an oversized upload with a clear message.
+	request_body {
+		max_size 30MB
+	}
+
+	encode gzip
+	reverse_proxy 127.0.0.1:8000
+}

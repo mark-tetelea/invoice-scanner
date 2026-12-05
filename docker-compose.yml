@@ -1,0 +1,84 @@
+# Invoice Scanner
+#
+#   docker compose up -d            -> open http://localhost:8080 and follow the setup page
+#   docker compose up -d --build    -> rebuild after changing the source code
+#
+# Optional extras (combine freely):
+#   docker compose --profile https up -d      automatic HTTPS for DOMAIN (needed for phone cameras)
+#   docker compose --profile telegram up -d   Telegram bot for sending invoices by chat
+#
+# All settings live in .env (copy .env.example). None are required to start.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: invoice_scanner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-invoice_scanner}
+      POSTGRES_DB: invoice_scanner
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U invoice_scanner"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      # The very first start creates the database, which takes minutes on slow disks.
+      start_period: 5m
+
+  backend:
+    # Uses the published image when available, otherwise builds from this folder.
+    image: ghcr.io/mark-tetelea/invoice-scanner:${IMAGE_TAG:-latest}
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+asyncpg://invoice_scanner:${POSTGRES_PASSWORD:-invoice_scanner}@db:5432/invoice_scanner
+      UPLOAD_DIR: /data/uploads
+    ports:
+      - "${APP_PORT:-8080}:8000"
+    extra_hosts:
+      # Lets the app reach Ollama / LM Studio running on this computer.
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - uploads:/data/uploads
+
+  caddy:
+    # Free automatic HTTPS certificate for DOMAIN (ports 80 + 443 must be reachable).
+    image: caddy:2-alpine
+    restart: unless-stopped
+    profiles: [https]
+    depends_on:
+      - backend
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to backend:8000
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+
+  telegram_bot:
+    build: ./telegram_bot
+    image: ghcr.io/mark-tetelea/invoice-scanner-telegram:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    profiles: [telegram]
+    depends_on:
+      - backend
+    environment:
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      INVOICE_API_URL: http://backend:8000/api
+      INVOICE_API_USERNAME: ${INVOICE_API_USERNAME:-}
+      INVOICE_API_PASSWORD: ${INVOICE_API_PASSWORD:-}
+
+volumes:
+  db_data:
+  uploads:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Invoice Scanner — Customize</title>
+<link rel="stylesheet" href="/shared/theme.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="/favicon.ico" />
+<script src="/api/public-config.js"></script>
+<script src="/shared/branding.js"></script>
+<script defer src="/shared/i18n.js"></script>
+<script defer src="customize.js"></script>
+<script defer src="pending-count.js"></script>
+<script defer src="sidebar.js"></script>
+<script defer src="mobile-nav.js"></script>
+</head>
+<body>
+  <div class="app">
+    <nav class="sidebar">
+      <div class="sidebar-brand">Invoice Scanner</div>
+      <div class="sidebar-nav">
+        <a href="index.html" class="nav-item"><span data-i18n="nav_pending">Pending</span> <span id="pendingCount" class="nav-badge" hidden></span></a>
+        <a href="decided.html" class="nav-item" data-i18n="nav_decided">Approved &amp; Rejected</a>
+        <a href="templates.html" class="nav-item nav-group-gap" data-i18n="nav_templates">Templates</a>
+        <a href="admin.html" class="nav-item" id="adminNavLink" data-i18n="nav_admin">Admin</a>
+        <a href="customize.html" class="nav-item active" id="customizeNavLink" data-i18n="nav_customize">Customize</a>
+      </div>
+      <div class="sidebar-footer">
+        <div class="footer-row">
+          <select class="lang-select" data-lang-switch data-i18n-title="language" title="Language" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ro">Română</option>
+            <option value="ru">Русский</option>
+          </select>
+          <a href="settings.html" class="settings-btn" data-i18n-title="settings" title="Settings" aria-label="Settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="main-content">
+      <div class="admin-panel cz-panel">
+        <header class="page-head">
+          <h1 data-i18n="nav_customize">Customize</h1>
+          <p class="page-sub" data-i18n="cz_intro">Change how the app looks, how it reads invoices, which checks it runs and where it sends results. Changes apply to everyone.</p>
+        </header>
+
+        <div id="adminGate" class="empty-state" hidden data-i18n="no_admin_access">You don't have admin access.</div>
+        <p id="loadError" class="note danger" hidden></p>
+
+        <div id="czContent" hidden>
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab" role="tab" data-tab="look" data-i18n="cz_tab_look">Look</button>
+            <button type="button" class="tab" role="tab" data-tab="ai" data-i18n="cz_tab_ai">AI reading</button>
+            <button type="button" class="tab" role="tab" data-tab="rules" data-i18n="cz_tab_rules">Rules</button>
+            <button type="button" class="tab" role="tab" data-tab="connections" data-i18n="cz_tab_connections">Connections</button>
+          </div>
+
+          <!-- ───────────── Look ───────────── -->
+          <section class="cz-tab" id="tab-look" role="tabpanel" hidden>
+            <div class="card">
+              <h2 class="card-title" data-i18n="cz_name_logo">Name and logo</h2>
+              <div class="cz-grid">
+                <div class="field">
+                  <label class="label" for="appName" data-i18n="cz_app_name">App name</label>
+                  <input type="text" id="appName" class="input" maxlength="60" />
+                  <p class="hint" data-i18n="cz_app_name_hint">Shown in the sidebar, on the login screen and in the browser tab.</p>
+                </div>
+                <div class="field">
+                  <span class="label" data-i18n="cz_logo">Logo</span>
+                  <div class="cz-logo">
+                    <div class="cz-logo-box" id="logoBox"></div>
+                    <div class="cz-row">
+                      <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+                      <button type="button" class="btn btn-sm" id="logoUploadBtn" data-i18n="cz_logo_upload">Upload logo</button>
+                      <button type="button" class="btn btn-sm btn-danger" id="logoRemoveBtn" hidden data-i18n="cz_logo_remove">Remove logo</button>
+                    </div>
+                  </div>
+                  <p class="hint" data-i18n="cz_logo_hint">PNG, JPG, WEBP or GIF, up to 2 MB. A wide, short image works best. It also becomes the browser tab icon.</p>
+                  <p class="status-line" id="logoStatus" hidden></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title" data-i18n="cz_colors">Colors</h2>
+              <p class="card-sub" data-i18n="cz_colors_hint">Changes show on this page right away so you can try them. Other people see them after you save.</p>
+              <div class="cz-colors">
+                <div class="field">
+                  <label class="label" for="accentHex" data-i18n="cz_accent">Accent color</label>
+                  <div class="color-input">
+                    <input type="color" id="accentPicker" aria-label="Accent color" />
+                    <input type="text" id="accentHex" class="input" maxlength="7" spellcheck="false" />
+                  </div>
+                  <p class="hint" data-i18n="cz_accent_hint">Highlights: the upload button, the selected invoice, the active menu item.</p>
+                  <p class="hint cz-contrast" id="accentWarn" hidden data-i18n="cz_low_contrast">Text on this color may be hard to read.</p>
+                </div>
+                <div class="field">
+                  <label class="label" for="actionHex" data-i18n="cz_action">Button color</label>
+                  <div class="color-input">
+                    <input type="color" id="actionPicker" aria-label="Button color" />
+                    <input type="text" id="actionHex" class="input" maxlength="7" spellcheck="false" />
+                  </div>
+                  <p class="hint" data-i18n="cz_action_hint">Approve, Save and other main buttons.</p>
+                  <p class="hint cz-contrast" id="actionWarn" hidden data-i18n="cz_low_contrast">Text on this color may be hard to read.</p>
+                </div>
+                <div class="field">
+                  <label class="label" for="sidebarHex" data-i18n="cz_sidebar">Sidebar color</label>
+                  <div class="color-input">
+                    <input type="color" id="sidebarPicker" aria-label="Sidebar color" />
+                    <input type="text" id="sidebarHex" class="input" maxlength="7" spellcheck="false" />
+                  </div>
+                  <p class="hint" data-i18n="cz_sidebar_hint">The menu on the left and the top bar on phones.</p>
+                  <p class="hint cz-contrast" id="sidebarWarn" hidden data-i18n="cz_low_contrast">Text on this color may be hard to read.</p>
+                </div>
+              </div>
+
+              <p class="eyebrow" style="margin: 20px 0 8px" data-i18n="cz_preview">Preview</p>
+              <div class="cz-preview" aria-hidden="true">
+                <div class="cz-preview-side">
+                  <span class="cz-preview-name" id="previewName">Invoice Scanner</span>
+                  <span class="cz-preview-item active" data-i18n="nav_pending">Pending</span>
+                  <span class="cz-preview-item" data-i18n="nav_templates">Templates</span>
+                </div>
+                <div class="cz-preview-main">
+                  <span class="upload-btn" style="width:auto" data-i18n="upload_invoice">Upload invoice</span>
+                  <button type="button" class="approve" tabindex="-1" data-i18n="approve">Approve</button>
+                  <button type="button" class="reject" tabindex="-1" data-i18n="reject">Reject</button>
+                  <span class="nav-badge">3</span>
+                </div>
+              </div>
+              <div class="cz-row" style="margin-top: 14px">
+                <button type="button" class="btn btn-sm btn-ghost" id="resetColorsBtn" data-i18n="cz_reset_colors">Reset to default colors</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title" data-i18n="cz_lang_currency">Language and currency</h2>
+              <div class="cz-grid">
+                <div class="field">
+                  <label class="label" for="defaultLanguage" data-i18n="cz_default_language">Default language</label>
+                  <select id="defaultLanguage" class="select"></select>
+                  <p class="hint" data-i18n="cz_default_language_hint">Used until a person picks their own language (each browser remembers its choice).</p>
+                </div>
+                <div class="field">
+                  <label class="label" for="defaultCurrency" data-i18n="cz_default_currency">Default currency</label>
+                  <input type="text" id="defaultCurrency" class="input" maxlength="3" placeholder="EUR" style="max-width: 120px; text-transform: uppercase" />
+                  <p class="hint" data-i18n="cz_default_currency_hint">A 3-letter code like EUR or MDL, used when an invoice doesn't say its currency. Leave empty for none.</p>
+                </div>
+              </div>
+              <div class="card-foot">
+                <button type="button" class="btn btn-primary" id="saveLookBtn" data-i18n="save">Save</button>
+                <span class="status-line" id="lookStatus" hidden></span>
+              </div>
+            </div>
+          </section>
+
+          <!-- ───────────── AI reading ───────────── -->
+          <section class="cz-tab" id="tab-ai" role="tabpanel" hidden>
+            <div class="card">
+              <h2 class="card-title" data-i18n="cz_ai_card">AI model</h2>
+              <p class="card-sub" data-i18n="cz_ai_intro">For suppliers the app hasn't seen before, an AI model reads the invoice. Suppliers it already knows are read from their saved template and are never sent to the AI.</p>
+
+              <div class="cz-grid">
+                <div class="field cz-wide">
+                  <label class="label" for="aiProvider" data-i18n="ai_provider">Provider</label>
+                  <select id="aiProvider" class="select" style="max-width: 460px"></select>
+                  <p class="hint" data-i18n="cz_provider_hint">Where the AI runs. "None" means invoices from new suppliers arrive with empty fields for you to fill in.</p>
+                </div>
+              </div>
+
+              <p class="note" id="aiNoneNote" hidden data-i18n="cz_none_provider_note">AI reading is off. Invoices from new suppliers arrive with empty fields for you to fill in.</p>
+
+              <div id="aiDetails" class="cz-grid" style="margin-top: 16px">
+                <div class="field cz-wide" id="aiBaseUrlRow">
+                  <label class="label" for="aiBaseUrl" data-i18n="ai_base_url">Server address</label>
+                  <input type="url" id="aiBaseUrl" class="input" spellcheck="false" />
+                  <p class="hint" data-i18n="cz_base_url_hint">The address of the AI server. For Ollama or LM Studio on the same computer, the filled-in address usually works.</p>
+                </div>
+                <div class="field cz-wide" id="aiKeyRow">
+                  <label class="label" for="aiKey" data-i18n="ai_api_key">API key</label>
+                  <div class="cz-row">
+                    <input type="password" id="aiKey" class="input" autocomplete="off" spellcheck="false" style="flex: 1; min-width: 220px" />
+                    <button type="button" class="btn btn-sm btn-danger" id="aiKeyRemoveBtn" hidden data-i18n="cz_remove_key">Remove saved key</button>
+                  </div>
+                  <p class="hint" data-i18n="cz_key_hint">The secret key from your provider's website. It is kept on the server and never shown again.</p>
+                </div>
+                <div class="field">
+                  <label class="label" for="aiModel" data-i18n="ai_model">Model</label>
+                  <input type="text" id="aiModel" class="input" spellcheck="false" />
+                  <p class="hint" data-i18n="cz_model_hint">The model's exact name, as your provider writes it. Leave empty for the default.</p>
+                </div>
+                <div class="field">
+                  <label class="label" for="aiVisionModel" data-i18n="cz_vision_model">Model for pictures</label>
+                  <input type="text" id="aiVisionModel" class="input" spellcheck="false" />
+                  <p class="hint" data-i18n="cz_vision_model_hint">Used when reading straight from the picture; it must understand images. Leave empty for the default.</p>
+                </div>
+                <div class="field cz-wide">
+                  <div class="cz-switch-row">
+                    <label class="toggle-switch"><input type="checkbox" id="aiVision" /><span class="slider"></span></label>
+                    <div>
+                      <label class="label" for="aiVision" data-i18n="cz_vision">Read straight from the picture</label>
+                      <p class="hint" data-i18n="cz_vision_hint">Sends the page images to the model. Much more accurate on phone photos. If it fails, the app falls back to reading the text first.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="field cz-wide">
+                  <label class="label" for="aiExtra" data-i18n="cz_extra">Extra instructions</label>
+                  <textarea id="aiExtra" class="textarea" maxlength="4000"></textarea>
+                  <p class="hint" data-i18n="cz_extra_hint">Optional notes for the AI, in plain words. Example: "Our invoices show dates as day/month/year."</p>
+                </div>
+              </div>
+
+              <div class="card-foot">
+                <button type="button" class="btn btn-primary" id="saveAiBtn" data-i18n="save">Save</button>
+                <button type="button" class="btn btn-secondary" id="testAiBtn" data-i18n="ai_test">Test connection</button>
+                <span class="status-line" id="aiStatus" hidden></span>
+              </div>
+              <p class="hint" data-i18n="cz_ai_test_hint">The test uses what is in the form now, even before you save.</p>
+
+              <div class="cz-effective" id="aiEffective"></div>
+            </div>
+          </section>
+
+          <!-- ───────────── Rules ───────────── -->
+          <section class="cz-tab" id="tab-rules" role="tabpanel" hidden>
+            <div class="card">
+              <h2 class="card-title" data-i18n="cz_rules_fields">Required information</h2>
+              <p class="card-sub" data-i18n="cz_rules_fields_hint">"Must have": an invoice without it can't be approved. "Nice to have": only a warning is shown.</p>
+              <div class="table-wrap">
+                <table class="table cz-rules-table">
+                  <thead>
+                    <tr>
+                      <th data-i18n="cz_col_field">Field</th>
+                      <th class="center" data-i18n="cz_must">Must have</th>
+                      <th class="center" data-i18n="cz_nice">Nice to have</th>
+                      <th class="center" data-i18n="cz_not_checked">Not checked</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rulesFields"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title" data-i18n="cz_checks">Checks</h2>
+              <div class="cz-grid">
+                <div class="field cz-wide">
+                  <label class="label" for="dupCheck" data-i18n="cz_duplicates">Duplicate invoices</label>
+                  <select id="dupCheck" class="select" style="max-width: 420px">
+                    <option value="off" data-i18n="cz_dup_off">Don't check</option>
+                    <option value="number" data-i18n="cz_dup_number">Same invoice number</option>
+                    <option value="vendor_and_number" data-i18n="cz_dup_vendor">Same supplier and same invoice number</option>
+                  </select>
+                  <p class="hint" data-i18n="cz_dup_hint">Warns when the same invoice seems to have been uploaded twice.</p>
+                </div>
+                <div class="field cz-wide">
+                  <div class="cz-switch-row">
+                    <label class="toggle-switch"><input type="checkbox" id="lineCheck" /><span class="slider"></span></label>
+                    <div>
+                      <label class="label" for="lineCheck" data-i18n="cz_line_check">Check line items against the total</label>
+                      <p class="hint" data-i18n="cz_line_check_hint">Adds up the invoice lines and compares them with the total minus VAT.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="label" for="tolerance" data-i18n="cz_tolerance">Allowed difference</label>
+                  <input type="number" id="tolerance" class="input" min="0" step="0.01" style="max-width: 140px" />
+                  <p class="hint" data-i18n="cz_tolerance_hint">Covers rounding. 0.05 means a gap of up to 0.05 in the invoice's currency is fine.</p>
+                </div>
+                <div class="field cz-wide">
+                  <span class="label" data-i18n="cz_vat_rates">VAT rates (%)</span>
+                  <div class="tags" id="vatTags"></div>
+                  <div class="cz-vat-add">
+                    <input type="number" id="vatNew" class="input" min="0" max="100" step="0.1" data-i18n-placeholder="cz_vat_add_ph" placeholder="e.g. 20" />
+                    <button type="button" class="btn" id="vatAddBtn" data-i18n="add">Add</button>
+                  </div>
+                  <p class="hint" data-i18n="cz_vat_hint">If set, the VAT on each invoice must match one of these rates. Leave empty to skip this check.</p>
+                  <p class="status-line bad" id="vatError" hidden></p>
+                </div>
+              </div>
+              <div class="card-foot">
+                <button type="button" class="btn btn-primary" id="saveRulesBtn" data-i18n="save">Save</button>
+                <span class="status-line" id="rulesStatus" hidden></span>
+              </div>
+            </div>
+          </section>
+
+          <!-- ───────────── Connections ───────────── -->
+          <section class="cz-tab" id="tab-connections" role="tabpanel" hidden>
+            <div class="card">
+              <h2 class="card-title" data-i18n="cz_webhook">Send results to another system (webhook)</h2>
+              <p class="card-sub" data-i18n="cz_webhook_intro">When something happens to an invoice, the app sends its data to this address — for example to your accounting system, n8n, Zapier or Make.</p>
+              <div class="cz-grid">
+                <div class="field cz-wide">
+                  <label class="label" for="whUrl" data-i18n="cz_webhook_url">Address (URL)</label>
+                  <input type="url" id="whUrl" class="input" placeholder="https://" spellcheck="false" />
+                  <p class="hint" data-i18n="cz_webhook_url_hint">Starts with https://. Leave empty to send nothing.</p>
+                </div>
+                <div class="field cz-wide">
+                  <label class="label" for="whSecret" data-i18n="cz_webhook_secret">Secret (optional)</label>
+                  <div class="cz-row">
+                    <input type="password" id="whSecret" class="input" autocomplete="off" spellcheck="false" style="flex: 1; min-width: 220px" />
+                    <button type="button" class="btn btn-sm btn-danger" id="whSecretRemoveBtn" hidden data-i18n="cz_remove_secret">Remove secret</button>
+                  </div>
+                  <p class="hint" data-i18n="cz_secret_hint">A password that only you and the receiving system know. It is used to sign each message.</p>
+                </div>
+                <div class="field cz-wide">
+                  <span class="label" data-i18n="cz_events">Send when</span>
+                  <div class="cz-events" id="whEvents"></div>
+                </div>
+              </div>
+              <div class="card-foot">
+                <button type="button" class="btn btn-primary" id="saveWhBtn" data-i18n="save">Save</button>
+                <button type="button" class="btn btn-secondary" id="testWhBtn" data-i18n="cz_webhook_test">Send test message</button>
+                <span class="status-line" id="whStatus" hidden></span>
+              </div>
+              <p class="hint" data-i18n="cz_webhook_test_hint">The test uses the saved settings — save first.</p>
+
+              <div class="note cz-sig">
+                <h4 data-i18n="cz_sig_title">How the receiver can check a message is genuine</h4>
+                <p style="margin: 0 0 8px" data-i18n="cz_sig_body1">Each message is a POST request with the invoice as JSON and the header X-InvoiceScanner-Event (approved, rejected, processed or test).</p>
+                <p style="margin: 0 0 6px" data-i18n="cz_sig_body2">When a secret is set, it also carries this header:</p>
+                <p style="margin: 0 0 8px"><code>X-InvoiceScanner-Signature: sha256=&lt;hmac&gt;</code></p>
+                <p style="margin: 0" data-i18n="cz_sig_body3">&lt;hmac&gt; is the HMAC-SHA256 of the raw request body, made with your secret and written in hex. The receiver computes the same value; if both match, the message really came from this app and was not changed on the way.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

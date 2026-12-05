@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Invoice Scanner — Admin</title>
+<link rel="stylesheet" href="/shared/theme.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="/favicon.ico" />
+<script src="/api/public-config.js"></script>
+<script src="/shared/branding.js"></script>
+<script defer src="/shared/i18n.js"></script>
+<script defer src="admin.js"></script>
+<script defer src="pending-count.js"></script>
+<script defer src="sidebar.js"></script>
+<script defer src="mobile-nav.js"></script>
+</head>
+<body>
+  <div class="app">
+    <nav class="sidebar">
+      <div class="sidebar-brand">Invoice Scanner</div>
+      <div class="sidebar-nav">
+        <a href="index.html" class="nav-item"><span data-i18n="nav_pending">Pending</span> <span id="pendingCount" class="nav-badge" hidden></span></a>
+        <a href="decided.html" class="nav-item" data-i18n="nav_decided">Approved &amp; Rejected</a>
+        <a href="templates.html" class="nav-item nav-group-gap" data-i18n="nav_templates">Templates</a>
+        <a href="admin.html" class="nav-item active" id="adminNavLink" data-i18n="nav_admin">Admin</a>
+        <a href="customize.html" class="nav-item" id="customizeNavLink" data-i18n="nav_customize">Customize</a>
+      </div>
+      <div class="sidebar-footer">
+        <div class="footer-row">
+          <select class="lang-select" data-lang-switch data-i18n-title="language" title="Language" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ro">Română</option>
+            <option value="ru">Русский</option>
+          </select>
+          <a href="settings.html" class="settings-btn" data-i18n-title="settings" title="Settings" aria-label="Settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="main-content">
+      <div class="admin-panel">
+        <header class="page-head"><h1 data-i18n="nav_admin">Admin</h1></header>
+
+        <div id="adminGate" class="empty-state" hidden data-i18n="no_admin_access">You don't have admin access.</div>
+
+        <div id="adminContent" hidden>
+          <div id="adminTab-accounts">
+            <div class="acct-header-row">
+              <h2 data-i18n="accounts">Accounts</h2>
+              <button class="approve" id="addAccountBtn" type="button">+ <span data-i18n="add_account">Add account</span></button>
+            </div>
+
+            <div id="usersList" class="acct-list"></div>
+
+            <form id="newUserForm" class="acct-card acct-add-form" hidden>
+              <div class="acct-card-body">
+                <div class="acct-field-row">
+                  <label data-i18n="ph_username">Username</label>
+                  <input type="text" id="newUsername" data-i18n-placeholder="ph_username" placeholder="Username" required />
+                </div>
+                <div class="acct-field-row">
+                  <label data-i18n="ph_password">Password</label>
+                  <input type="password" id="newPassword" data-i18n-placeholder="ph_password" placeholder="Password" required />
+                </div>
+                <div class="acct-toggles-grid">
+                  <div class="acct-toggle-item">
+                    <span data-i18n="th_admin">Admin</span>
+                    <label class="toggle-switch"><input type="checkbox" id="newIsAdmin" /><span class="slider"></span></label>
+                  </div>
+                  <div class="acct-toggle-item">
+                    <span data-i18n="th_approve_delete">Approve &amp; Delete</span>
+                    <label class="toggle-switch"><input type="checkbox" id="newCanApproveDelete" /><span class="slider"></span></label>
+                  </div>
+                  <div class="acct-toggle-item">
+                    <span data-i18n="th_view">View</span>
+                    <label class="toggle-switch"><input type="checkbox" id="newCanView" checked /><span class="slider"></span></label>
+                  </div>
+                </div>
+                <div class="acct-form-actions">
+                  <button type="button" class="delete-invoice" id="cancelAddAccountBtn" data-i18n="cancel">Cancel</button>
+                  <button type="submit" class="approve" data-i18n="create_account">Create account</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

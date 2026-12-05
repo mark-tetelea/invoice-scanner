@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Invoice Scanner</title>
+<link rel="stylesheet" href="/shared/theme.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="/favicon.ico" />
+<script src="/api/public-config.js"></script>
+<script src="/shared/branding.js"></script>
+<script defer src="/shared/i18n.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <span class="app-title">Invoice Scanner</span>
+    <div class="header-right">
+      <span id="usernameLabel" class="username"></span>
+      <button class="settings-btn" id="settingsBtn" data-i18n-title="settings" title="Settings" aria-label="Settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+    </div>
+  </header>
+
+  <div class="screen-wrap">
+
+    <!-- CAPTURE SCREEN -->
+    <section class="screen" id="screenCapture">
+      <div id="captureIdle">
+        <p class="hint" data-i18n="point_camera">Point the camera at the invoice and tap capture.</p>
+        <label class="btn-capture">
+          <input type="file" id="fileInput" accept="image/*,application/pdf" capture="environment" hidden />
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.2l1.5-2h7.6l1.5 2h2.2A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg> <span data-i18n="capture_invoice">Capture invoice</span>
+        </label>
+        <label class="btn-gallery">
+          <input type="file" id="galleryInput" accept="image/*,application/pdf" hidden />
+          <span data-i18n="choose_from_gallery">Choose from gallery</span>
+        </label>
+      </div>
+
+      <div id="captureReview" hidden>
+        <div class="pages-strip" id="pagesStrip"></div>
+        <div class="capture-row">
+          <button id="retakeBtn" class="btn-secondary" data-i18n="clear">Clear</button>
+          <button id="addPageBtn" class="btn-secondary" data-i18n="add_page">+ Page</button>
+          <button id="uploadBtn" class="btn-primary" data-i18n="upload">Upload</button>
+        </div>
+      </div>
+
+      <div id="extractionCard" class="extraction-card" hidden></div>
+      <div id="captureStatus" class="status" hidden></div>
+    </section>
+
+    <!-- QUEUE SCREEN -->
+    <section class="screen" id="screenQueue" hidden>
+      <div class="queue-tabs">
+        <button class="q-tab active" data-tab="pending" data-i18n="nav_pending">Pending</button>
+        <button class="q-tab" data-tab="decided" data-i18n="nav_decided">Approved &amp; Rejected</button>
+      </div>
+      <div id="queueList" class="queue-list"></div>
+    </section>
+
+    <!-- DETAIL SCREEN -->
+    <section class="screen" id="screenDetail" hidden>
+      <button id="backBtn" class="back-btn">&#8592; <span data-i18n="back">Back</span></button>
+      <div id="detailContent"></div>
+    </section>
+
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-screen="screenCapture">
+      <span class="nav-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.2l1.5-2h7.6l1.5 2h2.2A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+      <span data-i18n="capture">Capture</span>
+    </button>
+    <button class="nav-btn" data-screen="screenQueue">
+      <span class="nav-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></span>
+      <span><span data-i18n="queue">Queue</span> <span id="pendingBadge" class="nav-badge" hidden></span></span>
+    </button>
+  </nav>
+  <!-- Login overlay -->
+  <div id="loginScreen" class="login-overlay">
+    <div class="login-card">
+      <div class="login-logo">Invoice Scanner</div>
+      <input type="text" id="loginUsername" class="login-input" data-i18n-placeholder="ph_username" placeholder="Username" autocomplete="username" />
+      <input type="password" id="loginPassword" class="login-input" data-i18n-placeholder="ph_password" placeholder="Password" autocomplete="current-password" />
+      <button class="btn-login" id="loginBtn" data-i18n="log_in">Log in</button>
+      <p id="loginError" class="login-error" hidden></p>
+    </div>
+  </div>
+
+  <!-- Settings sheet -->
+  <div id="settingsSheet" hidden>
+    <div class="sheet-backdrop" id="sheetBackdrop"></div>
+    <div class="sheet-panel">
+      <div class="sheet-username" id="sheetUsername"></div>
+      <div class="sheet-lang">
+        <label data-i18n="language">Language</label>
+        <select id="sheetLangSelect" data-lang-switch>
+          <option value="en">English</option>
+          <option value="ro">Română</option>
+          <option value="ru">Русский</option>
+        </select>
+      </div>
+      <button class="sheet-logout" id="logoutBtn" data-i18n="log_out">Log out</button>
+    </div>
+  </div>
+</body>
+</html>

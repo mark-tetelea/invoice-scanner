@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Invoice Scanner — Settings</title>
+<link rel="stylesheet" href="/shared/theme.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="/favicon.ico" />
+<script src="/api/public-config.js"></script>
+<script src="/shared/branding.js"></script>
+<script defer src="/shared/i18n.js"></script>
+<script defer src="settings.js"></script>
+<script defer src="pending-count.js"></script>
+<script defer src="sidebar.js"></script>
+<script defer src="mobile-nav.js"></script>
+</head>
+<body>
+  <div class="app">
+    <nav class="sidebar">
+      <div class="sidebar-brand">Invoice Scanner</div>
+      <div class="sidebar-nav">
+        <a href="index.html" class="nav-item"><span data-i18n="nav_pending">Pending</span> <span id="pendingCount" class="nav-badge" hidden></span></a>
+        <a href="decided.html" class="nav-item" data-i18n="nav_decided">Approved &amp; Rejected</a>
+        <a href="templates.html" class="nav-item nav-group-gap" data-i18n="nav_templates">Templates</a>
+        <a href="admin.html" class="nav-item" id="adminNavLink" data-i18n="nav_admin">Admin</a>
+        <a href="customize.html" class="nav-item" id="customizeNavLink" data-i18n="nav_customize">Customize</a>
+      </div>
+      <div class="sidebar-footer">
+        <div class="footer-row">
+          <select class="lang-select" data-lang-switch data-i18n-title="language" title="Language" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ro">Română</option>
+            <option value="ru">Русский</option>
+          </select>
+          <a href="settings.html" class="settings-btn active" data-i18n-title="settings" title="Settings" aria-label="Settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="main-content">
+      <div class="admin-panel">
+        <header class="page-head"><h1 data-i18n="settings">Settings</h1></header>
+
+        <div class="settings-section">
+          <h3 data-i18n="account">Account</h3>
+          <div class="settings-row">
+            <label data-i18n="logged_in_as">Logged in as</label>
+            <span id="accountUsername"></span>
+          </div>
+          <div class="settings-row">
+            <label data-i18n="permissions">Permissions</label>
+            <span id="accountPermissions"></span>
+          </div>
+          <button class="reject" id="logoutBtn" data-i18n="log_out">Log out</button>
+        </div>
+
+        <div id="approveOnlySettings" hidden>
+          <div class="settings-section">
+            <h3 data-i18n="auto_approve">Auto-approve</h3>
+            <p class="auto-approve-warning" data-i18n="auto_approve_warning">⚠ Only enable this if you're confident in the scan quality and templates. Auto-approved invoices skip human review entirely — when unsure, leave this off.</p>
+            <div class="settings-row">
+              <label data-i18n="enable_auto_approve">Enable auto-approve</label>
+              <label class="toggle-switch">
+                <input type="checkbox" id="autoApproveToggle" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="settings-row">
+              <label data-i18n="confidence_threshold">Confidence threshold (%)</label>
+              <input type="number" id="autoApproveThreshold" min="0" max="100" step="1" value="92" />
+            </div>
+            <button class="approve" id="saveAutoApproveBtn" data-i18n="save">Save</button>
+          </div>
+
+          <div class="settings-section">
+            <h3 data-i18n="uploader_only_actions">Uploader-only actions</h3>
+            <p class="settings-hint" data-i18n="uploader_only_actions_hint">When enabled, only the person who uploaded an invoice can approve, reject, correct, delete it, or use Drag and show on it. Everyone can still see it in the queue.</p>
+            <div class="settings-row">
+              <label data-i18n="restrict_to_uploader">Restrict to uploader</label>
+              <label class="toggle-switch">
+                <input type="checkbox" id="restrictToUploaderToggle" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h3 data-i18n="shared_rejection_codes">Shared rejection reason codes</h3>
+            <p class="settings-hint" data-i18n="shared_rejection_codes_hint">Visible to everyone who rejects an invoice.</p>
+            <div class="tags-list" id="rejectionCodesList"></div>
+            <div class="add-tag-row">
+              <input type="text" id="newRejectionCode" data-i18n-placeholder="new_code" placeholder="New code…" />
+              <button class="approve" id="addRejectionCodeBtn" data-i18n="add">Add</button>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h3 data-i18n="my_rejection_codes">My rejection reason codes</h3>
+            <p class="settings-hint" data-i18n="my_rejection_codes_hint">Only visible to you — not shared with anyone else.</p>
+            <div class="tags-list" id="myRejectionCodesList"></div>
+            <div class="add-tag-row">
+              <input type="text" id="newMyRejectionCode" data-i18n-placeholder="new_code" placeholder="New code…" />
+              <button class="approve" id="addMyRejectionCodeBtn" data-i18n="add">Add</button>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h3 data-i18n="custom_extraction_fields">Custom extraction fields</h3>
+            <p class="settings-hint" data-i18n="custom_fields_hint">These fields are passed to the LLM to extract from every invoice. Use a clear description so the model knows what to look for.</p>
+            <div class="custom-fields-list" id="customFieldsList"></div>
+            <div class="add-custom-field-row">
+              <input type="text" class="cf-name" id="newCfName" placeholder="field_name" />
+              <input type="text" class="cf-desc" id="newCfDesc" data-i18n-placeholder="llm_description_ph" placeholder="Description for the LLM…" />
+              <button class="approve" id="addCustomFieldBtn" data-i18n="add">Add</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

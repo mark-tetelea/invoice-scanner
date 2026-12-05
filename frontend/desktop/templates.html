@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Invoice Scanner — Templates</title>
+<link rel="stylesheet" href="/shared/theme.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="/favicon.ico" />
+<script src="/api/public-config.js"></script>
+<script src="/shared/branding.js"></script>
+<script defer src="/shared/i18n.js"></script>
+<script defer src="templates.js"></script>
+<script defer src="pending-count.js"></script>
+<script defer src="sidebar.js"></script>
+<script defer src="mobile-nav.js"></script>
+</head>
+<body>
+  <div class="app">
+    <nav class="sidebar">
+      <div class="sidebar-brand">Invoice Scanner</div>
+      <div class="sidebar-nav">
+        <a href="index.html" class="nav-item"><span data-i18n="nav_pending">Pending</span> <span id="pendingCount" class="nav-badge" hidden></span></a>
+        <a href="decided.html" class="nav-item" data-i18n="nav_decided">Approved &amp; Rejected</a>
+        <a href="templates.html" class="nav-item nav-group-gap active" data-i18n="nav_templates">Templates</a>
+        <a href="admin.html" class="nav-item" id="adminNavLink" data-i18n="nav_admin">Admin</a>
+        <a href="customize.html" class="nav-item" id="customizeNavLink" data-i18n="nav_customize">Customize</a>
+      </div>
+      <div class="sidebar-footer">
+        <div class="footer-row">
+          <select class="lang-select" data-lang-switch data-i18n-title="language" title="Language" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ro">Română</option>
+            <option value="ru">Русский</option>
+          </select>
+          <a href="settings.html" class="settings-btn" data-i18n-title="settings" title="Settings" aria-label="Settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="main-content">
+      <div class="admin-panel">
+        <header class="page-head"><h1 data-i18n="nav_templates">Templates</h1></header>
+
+        <div class="tmpl-intro">
+          <h2 class="tmpl-intro-title" data-i18n="tmpl_intro_title">Supplier memory</h2>
+          <p data-i18n="tmpl_intro_body">Each supplier gets a card the system builds automatically the first time you scan their invoice. After that, their invoices are read instantly. You usually don't need to change anything here — but if a field is read wrong, type the word printed just before it (for example the word before the date) and save.</p>
+        </div>
+        <input type="text" id="templateSearch" class="tmpl-search" data-i18n-placeholder="tmpl_search_ph" placeholder="Search supplier…" />
+        <div id="templatesList" class="templates-list"></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

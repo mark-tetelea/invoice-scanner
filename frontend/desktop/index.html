@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Invoice Scanner — Pending</title>
+<link rel="stylesheet" href="/shared/theme.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="/favicon.ico" />
+<script src="/api/public-config.js"></script>
+<script src="/shared/branding.js"></script>
+<script defer src="/shared/i18n.js"></script>
+<script defer src="app.js"></script>
+<script defer src="sidebar.js"></script>
+<script defer src="mobile-nav.js"></script>
+</head>
+<body>
+  <div class="app">
+    <nav class="sidebar">
+      <div class="sidebar-brand">Invoice Scanner</div>
+      <div class="sidebar-nav">
+        <button class="nav-item active" data-tab="pending"><span data-i18n="nav_pending">Pending</span> <span id="pendingCount" class="nav-badge" hidden></span></button>
+        <a href="decided.html" class="nav-item" data-i18n="nav_decided">Approved &amp; Rejected</a>
+        <a href="templates.html" class="nav-item nav-group-gap" data-i18n="nav_templates">Templates</a>
+        <a href="admin.html" class="nav-item" id="adminNavLink" data-i18n="nav_admin">Admin</a>
+        <a href="customize.html" class="nav-item" id="customizeNavLink" data-i18n="nav_customize">Customize</a>
+      </div>
+      <div class="sidebar-footer">
+        <input type="file" id="uploadInput" accept="image/*,application/pdf" multiple hidden />
+        <button id="uploadBtn" class="upload-btn" data-i18n="upload_invoice">Upload invoice</button>
+        <div class="footer-row">
+          <select class="lang-select" data-lang-switch data-i18n-title="language" title="Language" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ro">Română</option>
+            <option value="ru">Русский</option>
+          </select>
+          <a href="settings.html" class="settings-btn" data-i18n-title="settings" title="Settings" aria-label="Settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="main-content">
+      <div class="layout" id="queueLayout">
+        <aside class="queue">
+          <div class="sort-bar" id="sortBar" hidden>
+            <label class="checkbox-label"><input type="checkbox" id="showApproved" checked /> <span data-i18n="approved">Approved</span></label>
+            <label class="checkbox-label"><input type="checkbox" id="showRejected" checked /> <span data-i18n="rejected">Rejected</span></label>
+            <div class="sort-group">
+              <label for="sortOrder" data-i18n="sort">Sort</label>
+              <select id="sortOrder">
+                <option value="desc" data-i18n="newest_first">Newest first</option>
+                <option value="asc" data-i18n="oldest_first">Oldest first</option>
+              </select>
+            </div>
+          </div>
+          <div id="queueList"></div>
+        </aside>
+
+        <section class="review" id="reviewPanel">
+          <div class="empty-state" data-i18n="empty_select_invoice">Select an invoice from the queue to review it.</div>
+        </section>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

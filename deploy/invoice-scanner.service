@@ -1,0 +1,28 @@
+# systemd service for Invoice Scanner installed without Docker.
+# See docs/install-without-docker.md. Install with:
+#   sudo cp deploy/invoice-scanner.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now invoice-scanner
+#
+# Settings come from /opt/invoice-scanner/app/.env (read by the app itself).
+
+[Unit]
+Description=Invoice Scanner
+After=network-online.target postgresql.service
+Wants=network-online.target postgresql.service
+
+[Service]
+Type=simple
+User=invoice
+Group=invoice
+WorkingDirectory=/opt/invoice-scanner/app/backend
+ExecStart=/opt/invoice-scanner/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --proxy-headers
+Restart=on-failure
+RestartSec=5
+
+# Light hardening: the app only needs to write its upload folder.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
